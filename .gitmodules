@@ -1,0 +1,4 @@
+[submodule "jdev-erp-pro-back-end"]
+	path = jdev-erp-pro-back-end
+	url = https://github.com/githubjdev/jdev-erp-pro-back-end.git
+	branch = master
