@@ -1,0 +1,415 @@
+// LekolPay v0.2 | Logical schema for PostgreSQL. Not a migration file.
+// Assumptions: one school pilot; HTG; manual payment recording. Use synthetic data.
+// Before a multi-school rollout: enforce tenant-scoped FK paths / transaction checks;
+// add checked status/role values, amount rules and a partial uniqueness constraint
+// for active enrollment per student/year (carry academic_year_id with a class/year FK).
+Project lekolpay {
+  database_type: "PostgreSQL"
+}
+
+Table school {
+  id bigint [pk, increment]
+  name varchar [not null]
+  slug varchar [not null]
+  locale varchar [not null]
+  indexes {
+    slug [unique]
+  }
+}
+
+Table academic_year {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  label varchar [not null]
+  starts_on date [not null]
+  ends_on date [not null]
+  status varchar [not null]
+  indexes {
+    (school_id, label) [unique]
+  }
+}
+
+Table class_section {
+  id bigint [pk, increment]
+  academic_year_id bigint [not null]
+  grade_level varchar [not null]
+  name varchar [not null]
+  capacity int [not null]
+  indexes {
+    (academic_year_id, grade_level, name) [unique]
+  }
+}
+
+Table student {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  student_number varchar [not null]
+  full_name varchar [not null]
+  birth_date date
+  status varchar [not null]
+  indexes {
+    (school_id, student_number) [unique]
+  }
+}
+
+Table guardian {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  full_name varchar [not null]
+  phone varchar [not null]
+  email varchar
+}
+
+Table student_guardian {
+  id bigint [pk, increment]
+  student_id bigint [not null]
+  guardian_id bigint [not null]
+  relationship varchar [not null]
+  indexes {
+    (student_id, guardian_id) [unique]
+  }
+}
+
+Table enrollment {
+  id bigint [pk, increment]
+  student_id bigint [not null]
+  class_section_id bigint [not null]
+  enrolled_on date [not null]
+  ended_on date
+  status varchar [not null]
+}
+
+Table term {
+  id bigint [pk, increment]
+  academic_year_id bigint [not null]
+  name varchar [not null]
+  starts_on date [not null]
+  ends_on date [not null]
+  is_closed boolean [not null]
+  indexes {
+    (academic_year_id, name) [unique]
+  }
+}
+
+Table subject {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  code varchar [not null]
+  name varchar [not null]
+  indexes {
+    (school_id, code) [unique]
+  }
+}
+
+Table teaching_assignment {
+  id bigint [pk, increment]
+  class_section_id bigint [not null]
+  subject_id bigint [not null]
+  teacher_membership_id bigint [not null]
+  indexes {
+    (class_section_id, subject_id, teacher_membership_id) [unique]
+  }
+}
+
+Table attendance_session {
+  id bigint [pk, increment]
+  class_section_id bigint [not null]
+  school_date date [not null]
+  taken_by_id bigint [not null]
+  indexes {
+    (class_section_id, school_date) [unique]
+  }
+}
+
+Table attendance_record {
+  id bigint [pk, increment]
+  session_id bigint [not null]
+  enrollment_id bigint [not null]
+  status varchar [not null]
+  note text
+  indexes {
+    (session_id, enrollment_id) [unique]
+  }
+}
+
+Table assessment {
+  id bigint [pk, increment]
+  assignment_id bigint [not null]
+  term_id bigint [not null]
+  title varchar [not null]
+  assessment_date date [not null]
+  max_score decimal(7,2) [not null]
+  weight decimal(5,2) [not null]
+}
+
+Table grade {
+  id bigint [pk, increment]
+  assessment_id bigint [not null]
+  enrollment_id bigint [not null]
+  score decimal(7,2) [not null]
+  recorded_by_id bigint [not null]
+  indexes {
+    (assessment_id, enrollment_id) [unique]
+  }
+}
+
+Table fee_schedule {
+  id bigint [pk, increment]
+  academic_year_id bigint [not null]
+  grade_level varchar [not null]
+  label varchar [not null]
+  due_on date [not null]
+  amount_htg decimal(12,2) [not null]
+  indexes {
+    (academic_year_id, grade_level, label, due_on) [unique]
+  }
+}
+
+Table tuition_charge {
+  id bigint [pk, increment]
+  enrollment_id bigint [not null]
+  fee_schedule_id bigint [not null]
+  issued_on date [not null]
+  due_on date [not null]
+  amount_htg decimal(12,2) [not null]
+  indexes {
+    (enrollment_id, fee_schedule_id) [unique]
+  }
+}
+
+Table charge_adjustment {
+  id bigint [pk, increment]
+  charge_id bigint [not null]
+  authorized_by_id bigint [not null]
+  delta_htg decimal(12,2) [not null]
+  reason varchar [not null]
+  posted_at timestamptz [not null]
+}
+
+Table payment {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  student_id bigint [not null]
+  recorded_by_id bigint [not null]
+  amount_htg decimal(12,2) [not null]
+  method varchar [not null]
+  external_reference varchar
+  received_at timestamptz [not null]
+  voided_at timestamptz
+  voided_by_id bigint
+  void_reason varchar
+}
+
+Table payment_allocation {
+  id bigint [pk, increment]
+  payment_id bigint [not null]
+  charge_id bigint [not null]
+  amount_htg decimal(12,2) [not null]
+  indexes {
+    (payment_id, charge_id) [unique]
+  }
+}
+
+Table receipt {
+  id bigint [pk, increment]
+  payment_id bigint [not null]
+  school_id bigint [not null]
+  receipt_number varchar [not null]
+  issued_at timestamptz [not null]
+  indexes {
+    payment_id [unique]
+    (school_id, receipt_number) [unique]
+  }
+}
+
+Table user_account {
+  id bigint [pk, increment]
+  email varchar [not null]
+  password_hash varchar [not null]
+  status varchar [not null]
+  indexes {
+    email [unique]
+  }
+}
+
+Table school_membership {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  user_account_id bigint [not null]
+  status varchar [not null]
+  indexes {
+    (school_id, user_account_id) [unique]
+  }
+}
+
+Table membership_role {
+  id bigint [pk, increment]
+  membership_id bigint [not null]
+  role_code varchar [not null]
+  indexes {
+    (membership_id, role_code) [unique]
+  }
+}
+
+Table guardian_access {
+  id bigint [pk, increment]
+  membership_id bigint [not null]
+  guardian_id bigint [not null]
+  verified_at timestamptz [not null]
+  revoked_at timestamptz
+  indexes {
+    (membership_id, guardian_id) [unique]
+  }
+}
+
+Table audit_event {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  actor_membership_id bigint
+  action varchar [not null]
+  target_type varchar [not null]
+  target_id bigint [not null]
+  event_at timestamptz [not null]
+}
+
+Table admission_application {
+  id bigint [pk, increment]
+  academic_year_id bigint [not null]
+  student_id bigint
+  applicant_name varchar [not null]
+  contact_name varchar [not null]
+  contact_phone varchar [not null]
+  requested_grade varchar [not null]
+  status varchar [not null]
+  submitted_at timestamptz [not null]
+  decided_by_id bigint
+  decided_at timestamptz
+}
+
+Table school_room {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  code varchar [not null]
+  capacity int [not null]
+  active boolean [not null]
+  indexes {
+    (school_id, code) [unique]
+  }
+}
+
+Table timetable_slot {
+  id bigint [pk, increment]
+  assignment_id bigint [not null]
+  room_id bigint [not null]
+  weekday int [not null]
+  starts_at time [not null]
+  ends_at time [not null]
+  effective_from date [not null]
+  effective_to date [not null]
+}
+
+Table report_card {
+  id bigint [pk, increment]
+  enrollment_id bigint [not null]
+  term_id bigint [not null]
+  revision int [not null]
+  published_by_id bigint [not null]
+  published_at timestamptz [not null]
+  remarks text
+  indexes {
+    (enrollment_id, term_id, revision) [unique]
+  }
+}
+
+Table report_card_result {
+  id bigint [pk, increment]
+  report_card_id bigint [not null]
+  subject_id bigint [not null]
+  subject_label varchar [not null]
+  final_score decimal(7,2) [not null]
+  max_score decimal(7,2) [not null]
+  teacher_comment text
+  indexes {
+    (report_card_id, subject_id) [unique]
+  }
+}
+
+Table announcement {
+  id bigint [pk, increment]
+  school_id bigint [not null]
+  class_section_id bigint
+  posted_by_id bigint [not null]
+  title varchar [not null]
+  content text [not null]
+  audience varchar [not null]
+  published_at timestamptz
+}
+
+Table staff_profile {
+  id bigint [pk, increment]
+  membership_id bigint [not null]
+  staff_number varchar [not null]
+  full_name varchar [not null]
+  phone varchar
+  indexes {
+    membership_id [unique]
+  }
+}
+
+Ref: academic_year.school_id > school.id
+Ref: class_section.academic_year_id > academic_year.id
+Ref: student.school_id > school.id
+Ref: guardian.school_id > school.id
+Ref: student_guardian.student_id > student.id
+Ref: student_guardian.guardian_id > guardian.id
+Ref: enrollment.student_id > student.id
+Ref: enrollment.class_section_id > class_section.id
+Ref: term.academic_year_id > academic_year.id
+Ref: subject.school_id > school.id
+Ref: teaching_assignment.class_section_id > class_section.id
+Ref: teaching_assignment.subject_id > subject.id
+Ref: teaching_assignment.teacher_membership_id > school_membership.id
+Ref: attendance_session.class_section_id > class_section.id
+Ref: attendance_session.taken_by_id > school_membership.id
+Ref: attendance_record.session_id > attendance_session.id
+Ref: attendance_record.enrollment_id > enrollment.id
+Ref: assessment.assignment_id > teaching_assignment.id
+Ref: assessment.term_id > term.id
+Ref: grade.assessment_id > assessment.id
+Ref: grade.enrollment_id > enrollment.id
+Ref: grade.recorded_by_id > school_membership.id
+Ref: fee_schedule.academic_year_id > academic_year.id
+Ref: tuition_charge.enrollment_id > enrollment.id
+Ref: tuition_charge.fee_schedule_id > fee_schedule.id
+Ref: charge_adjustment.charge_id > tuition_charge.id
+Ref: charge_adjustment.authorized_by_id > school_membership.id
+Ref: payment.school_id > school.id
+Ref: payment.student_id > student.id
+Ref: payment.recorded_by_id > school_membership.id
+Ref: payment.voided_by_id > school_membership.id
+Ref: payment_allocation.payment_id > payment.id
+Ref: payment_allocation.charge_id > tuition_charge.id
+Ref: receipt.payment_id - payment.id
+Ref: receipt.school_id > school.id
+Ref: school_membership.school_id > school.id
+Ref: school_membership.user_account_id > user_account.id
+Ref: membership_role.membership_id > school_membership.id
+Ref: guardian_access.membership_id > school_membership.id
+Ref: guardian_access.guardian_id > guardian.id
+Ref: audit_event.school_id > school.id
+Ref: audit_event.actor_membership_id > school_membership.id
+Ref: admission_application.academic_year_id > academic_year.id
+Ref: admission_application.student_id > student.id
+Ref: admission_application.decided_by_id > school_membership.id
+Ref: school_room.school_id > school.id
+Ref: timetable_slot.assignment_id > teaching_assignment.id
+Ref: timetable_slot.room_id > school_room.id
+Ref: report_card.enrollment_id > enrollment.id
+Ref: report_card.term_id > term.id
+Ref: report_card.published_by_id > school_membership.id
+Ref: report_card_result.report_card_id > report_card.id
+Ref: report_card_result.subject_id > subject.id
+Ref: announcement.school_id > school.id
+Ref: announcement.class_section_id > class_section.id
+Ref: announcement.posted_by_id > school_membership.id
+Ref: staff_profile.membership_id - school_membership.id
