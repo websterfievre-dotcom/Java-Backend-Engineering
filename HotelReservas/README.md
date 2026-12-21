@@ -21,9 +21,90 @@ java -cp out hotel.HotelReservasTest
 
 ## Enunciado
 
-Construir um sistema que cadastre, liste, busque e ordene reservas de hotel. O menu deve ser feito com `switch`, e o cadastro deve ler com `Scanner` o nome do hóspede, o tipo do quarto (por exemplo, Standard, Luxo ou Presidencial), o número de dias e o valor da diária. Use um vetor fixo de 10 objetos `Reserva` e um contador de posições ocupadas. Faça a busca por parte do nome sem diferenciar maiúsculas de minúsculas e ordene por dias do maior para o menor.
+### Que tal praticar?
 
-A classe `Reserva` deve ter os campos privados `nomeHospede` e `tipoQuarto` (String), `numeroDias` (int) e `valorDiaria` (double), construtor completo, getters, setters, `double calcularValorTotal()` e `toString()` com os dados e o total. Valide que dias ≥ 1 e diária > 0. O exercício deve usar condicionais, laços, vetores, encapsulamento e `this`. A sobrecarga de construtor é opcional e ficou de fora para evitar um objeto sem dias ou diária válidos.
+Este é o momento de juntar tudo que você aprendeu até aqui — orientação a objetos, vetores, laços, condicionais e boas práticas — em um projeto único e mais próximo do que se vê no mercado: um sistema de reservas. Softwares de reserva (hotéis, voos, eventos) estão entre as aplicações mais comuns do dia a dia de um desenvolvedor back-end, e mesmo em sua forma simplificada, este projeto já exige que você pense em organização de código, regras de negócio e fluxo de menu — exatamente como um sistema real.
+
+Construir esse projeto do zero, sem um passo a passo tão fragmentado quanto os exercícios anteriores, também te aproxima da realidade do trabalho: você recebe uma especificação e precisa estruturar a solução por conta própria.
+
+### O que você vai desenvolver com esse exercício
+
+- Modelagem de uma classe de domínio (Reserva) com atributos, construtor, getters/setters e toString()
+- Construção de um menu interativo usando switch-case
+- Armazenamento de objetos em vetor fixo com controle de quantidade
+- Implementação de busca (case-insensitive) e ordenação sobre uma coleção de objetos
+- Validação de regras de negócio e organização do código em métodos auxiliares
+
+### O contexto do desafio
+
+Você vai desenvolver um sistema de controle de reservas de um hotel. O sistema deve permitir cadastrar novas reservas, listar todas as reservas feitas, buscar uma reserva pelo nome do hóspede e ordenar as reservas pela quantidade de dias hospedados, do maior para o menor. Tudo isso deve ser acessado por um menu principal no console.
+
+### O que deve ser entregue
+
+**Menu principal (switch-case)**, com as opções:
+
+- Nova reserva
+- Listar reservas
+- Buscar reserva por nome do hóspede
+- Ordenar reservas por número de dias (decrescente)
+- Sair
+
+**Cadastro de reserva**, lendo via Scanner:
+
+- Nome do hóspede (String)
+- Tipo do quarto (String) — por exemplo: "Standard", "Luxo", "Presidencial"
+- Número de dias de estadia (int)
+- Valor da diária (double)
+
+**Armazenamento:**
+
+- Vetor fixo de reservas (capacidade sugerida: 10)
+- Contador controlando a quantidade de reservas cadastradas
+
+**Listagem:**
+
+- Exibição de todos os hóspedes cadastrados: nome, tipo do quarto, dias de estadia e valor total da reserva (dias × diária)
+- Uso do método toString() da classe Reserva para montar essa exibição
+
+**Busca:**
+
+- Busca por parte do nome do hóspede, sem diferenciar maiúsculas de minúsculas
+
+**Ordenação:**
+
+- Ordenação do vetor de reservas pela quantidade de dias, do maior para o menor
+
+**Classe Reserva**, com:
+
+- Atributos: nomeHospede (String), tipoQuarto (String), numeroDias (int), valorDiaria (double)
+- Construtor completo
+- Getters e setters
+- Método `double calcularValorTotal()`, que retorna o valor total da hospedagem
+- Método toString(), mostrando todos os dados mais o valor total
+- Validações: número de dias não pode ser menor que 1; valor da diária não pode ser negativo ou zero
+
+**Opcional (extra):**
+
+- Sobrecarga de construtor, permitindo cadastro apenas com nome e tipo de quarto
+
+### Passo a passo
+
+1. Crie a classe Reserva com os atributos, construtor completo, getters, setters, o método calcularValorTotal() e o toString()
+2. Adicione as validações de dias (mínimo 1) e diária (maior que zero) dentro da própria classe ou no momento do cadastro
+3. No método principal, crie o vetor fixo de reservas e a variável contadora de quantidade
+4. Implemente o menu principal usando switch-case, com as 5 opções descritas
+5. Implemente a opção "Nova reserva", lendo os dados via Scanner, validando-os e adicionando ao vetor
+6. Implemente a opção "Listar reservas", percorrendo o vetor e exibindo cada reserva com toString()
+7. Implemente a opção "Buscar reserva por nome", comparando o nome digitado (ignorando maiúsculas/minúsculas) com o nome de cada hóspede
+8. Implemente a opção "Ordenar reservas por número de dias", reorganizando o vetor em ordem decrescente
+9. Organize o código separando as ações em métodos auxiliares (um método para cada operação do menu, por exemplo)
+10. Adicione comentários e cuide da indentação e dos nomes de variáveis
+11. Teste todo o fluxo do programa, incluindo os casos de validação
+12. Crie um repositório no GitHub, faça o commit do código e compartilhe o link no campo de entrega
+
+### Requisitos obrigatórios
+
+Você deve usar, ao longo do projeto, pelo menos uma estrutura condicional (if/else if/else, switch ou ternário) e pelo menos uma estrutura de repetição (for, while ou do-while), além de vetores para armazenar os objetos Reserva, encapsulamento e uso da palavra-chave `this`. O foco da avaliação está no funcionamento correto de cada uma das cinco opções do menu, na modelagem correta da classe Reserva e na organização do código. A sobrecarga de construtor é opcional e não é obrigatória para a nota. Não é necessário persistir os dados em banco — o vetor fixo em memória é suficiente.
 
 ## Teste manual
 
