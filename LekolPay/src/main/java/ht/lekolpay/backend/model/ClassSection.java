@@ -1,5 +1,6 @@
 package ht.lekolpay.backend.model;
 
+import ht.lekolpay.backend.enums.GradeLevel;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -27,10 +28,10 @@ public class ClassSection {
                     name = "class_section_academic_year_fk"))
     private AcademicYear academicYear;
 
-    @NotBlank(message = "Grade level is required")
-    @NotEmpty(message = "Grade level cannot be empty")
+    @NotNull(message = "Grade level is required")
+    @Enumerated(EnumType.STRING)
     @Column(name = "grade_level", nullable = false)
-    private String gradeLevel;
+    private GradeLevel gradeLevel;
 
     @NotBlank(message = "Class name is required")
     @NotEmpty(message = "Class name cannot be empty")
