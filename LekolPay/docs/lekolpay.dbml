@@ -1,4 +1,4 @@
-// LekolPay v0.2 | Logical schema for PostgreSQL. Not a migration file.
+// LekolPay v0.3 | Logical schema for PostgreSQL. Not a migration file.
 // Assumptions: one school pilot; HTG; manual payment recording. Use synthetic data.
 // Before a multi-school rollout: enforce tenant-scoped FK paths / transaction checks;
 // add checked status/role values, amount rules and a partial uniqueness constraint
@@ -6,6 +6,18 @@
 Project lekolpay {
   database_type: "PostgreSQL"
 }
+
+Enum person_type {
+  STUDENT
+  STAFF
+  GUARDIAN
+  TEACHER
+}
+
+// People.person_type is the primary classification. StudentGuardian records guardianship independently, including staff/teachers who are guardians.
+// Require student_number for STUDENT; staff_number and membership_id for employed staff/teachers; require guardian contact phone when used as a guardian.
+// Enforce role-correct references (enrollment/payment/admission -> student, guardianship -> student and eligible guardian), same-school links, and teacher memberships.
+// Membership and role checks still govern login permissions. Nullable unique identifiers allow non-applicable values.
 
 Table school {
   id bigint [pk, increment]
@@ -40,24 +52,23 @@ Table class_section {
   }
 }
 
-Table student {
+Table people {
   id bigint [pk, increment]
   school_id bigint [not null]
-  student_number varchar [not null]
+  person_type person_type [not null]
   full_name varchar [not null]
   birth_date date
+  phone varchar
+  email varchar
+  student_number varchar
+  staff_number varchar
+  membership_id bigint
   status varchar [not null]
   indexes {
     (school_id, student_number) [unique]
+    (school_id, staff_number) [unique]
+    membership_id [unique]
   }
-}
-
-Table guardian {
-  id bigint [pk, increment]
-  school_id bigint [not null]
-  full_name varchar [not null]
-  phone varchar [not null]
-  email varchar
 }
 
 Table student_guardian {
@@ -345,24 +356,13 @@ Table announcement {
   published_at timestamptz
 }
 
-Table staff_profile {
-  id bigint [pk, increment]
-  membership_id bigint [not null]
-  staff_number varchar [not null]
-  full_name varchar [not null]
-  phone varchar
-  indexes {
-    membership_id [unique]
-  }
-}
-
 Ref: academic_year.school_id > school.id
 Ref: class_section.academic_year_id > academic_year.id
-Ref: student.school_id > school.id
-Ref: guardian.school_id > school.id
-Ref: student_guardian.student_id > student.id
-Ref: student_guardian.guardian_id > guardian.id
-Ref: enrollment.student_id > student.id
+Ref: people.school_id > school.id
+Ref: people.membership_id - school_membership.id
+Ref: student_guardian.student_id > people.id
+Ref: student_guardian.guardian_id > people.id
+Ref: enrollment.student_id > people.id
 Ref: enrollment.class_section_id > class_section.id
 Ref: term.academic_year_id > academic_year.id
 Ref: subject.school_id > school.id
@@ -384,7 +384,7 @@ Ref: tuition_charge.fee_schedule_id > fee_schedule.id
 Ref: charge_adjustment.charge_id > tuition_charge.id
 Ref: charge_adjustment.authorized_by_id > school_membership.id
 Ref: payment.school_id > school.id
-Ref: payment.student_id > student.id
+Ref: payment.student_id > people.id
 Ref: payment.recorded_by_id > school_membership.id
 Ref: payment.voided_by_id > school_membership.id
 Ref: payment_allocation.payment_id > payment.id
@@ -395,11 +395,11 @@ Ref: school_membership.school_id > school.id
 Ref: school_membership.user_account_id > user_account.id
 Ref: membership_role.membership_id > school_membership.id
 Ref: guardian_access.membership_id > school_membership.id
-Ref: guardian_access.guardian_id > guardian.id
+Ref: guardian_access.guardian_id > people.id
 Ref: audit_event.school_id > school.id
 Ref: audit_event.actor_membership_id > school_membership.id
 Ref: admission_application.academic_year_id > academic_year.id
-Ref: admission_application.student_id > student.id
+Ref: admission_application.student_id > people.id
 Ref: admission_application.decided_by_id > school_membership.id
 Ref: school_room.school_id > school.id
 Ref: timetable_slot.assignment_id > teaching_assignment.id
@@ -412,4 +412,3 @@ Ref: report_card_result.subject_id > subject.id
 Ref: announcement.school_id > school.id
 Ref: announcement.class_section_id > class_section.id
 Ref: announcement.posted_by_id > school_membership.id
-Ref: staff_profile.membership_id - school_membership.id
