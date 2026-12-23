@@ -14,17 +14,17 @@ import lombok.Setter;
                 columnNames = {"membership_id", "role_code"}))
 @SequenceGenerator(name = "seq_membership_role", sequenceName = "seq_membership_role",
         allocationSize = 1, initialValue = 1)
-public class MembershipRole {
+public class SchoolUserRole {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_membership_role")
     private Long id;
 
-    @NotNull(message = "School membership is required")
+    @NotNull(message = "School user is required")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "membership_id", nullable = false,
             foreignKey = @ForeignKey(name = "membership_role_membership_fk"))
-    private SchoolMembership membership;
+    private SchoolUser schoolUser;
 
     @NotNull(message = "Role is required")
     @Enumerated(EnumType.STRING)

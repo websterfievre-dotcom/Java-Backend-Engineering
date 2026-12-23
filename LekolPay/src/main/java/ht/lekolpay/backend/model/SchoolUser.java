@@ -14,7 +14,7 @@ import lombok.Setter;
                 columnNames = {"school_id", "user_account_id"}))
 @SequenceGenerator(name = "seq_school_membership", sequenceName = "seq_school_membership",
         allocationSize = 1, initialValue = 1)
-public class SchoolMembership {
+public class SchoolUser {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_school_membership")
@@ -32,7 +32,7 @@ public class SchoolMembership {
             foreignKey = @ForeignKey(name = "school_membership_account_fk"))
     private UserAccount userAccount;
 
-    @NotNull(message = "Membership status is required")
+    @NotNull(message = "School user status is required")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AccessStatus status = AccessStatus.ACTIVE;
