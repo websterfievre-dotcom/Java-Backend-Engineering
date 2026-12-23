@@ -15,9 +15,9 @@ Enum person_type {
 }
 
 // People.person_type is the primary classification. StudentGuardian records guardianship independently, including staff/teachers who are guardians.
-// Require student_number for STUDENT; staff_number and membership_id for employed staff/teachers; require guardian contact phone when used as a guardian.
-// Enforce role-correct references (enrollment/payment/admission -> student, guardianship -> student and eligible guardian), same-school links, and teacher memberships.
-// Membership and role checks still govern login permissions. Nullable unique identifiers allow non-applicable values.
+// Require student_number for STUDENT; staff_number for employed staff/teachers; school_user_id when an account is linked; require guardian contact phone when used as a guardian.
+// Enforce role-correct references (enrollment/payment/admission -> student, guardianship -> student and eligible guardian), same-school links, and teacher school users.
+// School user and role checks still govern login permissions. Nullable unique identifiers allow non-applicable values.
 
 Table school {
   id bigint [pk, increment]
@@ -63,12 +63,12 @@ Table people {
   email varchar
   student_number varchar
   staff_number varchar
-  membership_id bigint
+  school_user_id bigint
   status varchar [not null]
   indexes {
     (school_id, student_number) [unique]
     (school_id, staff_number) [unique]
-    membership_id [unique]
+    school_user_id [unique]
   }
 }
 
@@ -117,9 +117,9 @@ Table teaching_assignment {
   id bigint [pk, increment]
   class_section_id bigint [not null]
   subject_id bigint [not null]
-  teacher_membership_id bigint [not null]
+  teacher_school_user_id bigint [not null]
   indexes {
-    (class_section_id, subject_id, teacher_membership_id) [unique]
+    (class_section_id, subject_id, teacher_school_user_id) [unique]
   }
 }
 
@@ -265,19 +265,19 @@ Table school_user_role {
 
 Table guardian_access {
   id bigint [pk, increment]
-  membership_id bigint [not null]
+  school_user_id bigint [not null]
   guardian_id bigint [not null]
   verified_at timestamptz [not null]
   revoked_at timestamptz
   indexes {
-    (membership_id, guardian_id) [unique]
+    (school_user_id, guardian_id) [unique]
   }
 }
 
 Table audit_event {
   id bigint [pk, increment]
   school_id bigint [not null]
-  actor_membership_id bigint
+  actor_school_user_id bigint
   action varchar [not null]
   target_type varchar [not null]
   target_id bigint [not null]
@@ -360,7 +360,7 @@ Table announcement {
 Ref: academic_year.school_id > school.id
 Ref: class_section.academic_year_id > academic_year.id
 Ref: people.school_id > school.id
-Ref: people.membership_id - school_user.id
+Ref: people.school_user_id - school_user.id
 Ref: student_guardian.student_id > people.id
 Ref: student_guardian.guardian_id > people.id
 Ref: enrollment.student_id > people.id
@@ -369,7 +369,7 @@ Ref: term.academic_year_id > academic_year.id
 Ref: subject.school_id > school.id
 Ref: teaching_assignment.class_section_id > class_section.id
 Ref: teaching_assignment.subject_id > subject.id
-Ref: teaching_assignment.teacher_membership_id > school_user.id
+Ref: teaching_assignment.teacher_school_user_id > school_user.id
 Ref: attendance_session.class_section_id > class_section.id
 Ref: attendance_session.taken_by_id > school_user.id
 Ref: attendance_record.session_id > attendance_session.id
@@ -395,10 +395,10 @@ Ref: receipt.school_id > school.id
 Ref: school_user.school_id > school.id
 Ref: school_user.user_account_id > user_account.id
 Ref: school_user_role.school_user_id > school_user.id
-Ref: guardian_access.membership_id > school_user.id
+Ref: guardian_access.school_user_id > school_user.id
 Ref: guardian_access.guardian_id > people.id
 Ref: audit_event.school_id > school.id
-Ref: audit_event.actor_membership_id > school_user.id
+Ref: audit_event.actor_school_user_id > school_user.id
 Ref: admission_application.academic_year_id > academic_year.id
 Ref: admission_application.student_id > people.id
 Ref: admission_application.decided_by_id > school_user.id

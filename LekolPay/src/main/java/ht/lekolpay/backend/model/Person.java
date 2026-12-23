@@ -52,9 +52,10 @@ public class Person {
     @Column(name = "staff_number")
     private String staffNumber;
 
-    // Map this as a foreign-key relationship when SchoolMembership is created.
-    @Column(name = "membership_id", unique = true)
-    private Long membershipId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "school_user_id", unique = true,
+            foreignKey = @ForeignKey(name = "people_school_user_fk"))
+    private SchoolUser schoolUser;
 
     @NotBlank(message = "Status is required")
     @Pattern(regexp = "ACTIVE|INACTIVE", message = "Status must be ACTIVE or INACTIVE")
@@ -76,6 +77,17 @@ public class Person {
     @AssertTrue(message = "Phone number is required for a guardian")
     public boolean isGuardianPhoneValid() {
         return personType != PersonType.GUARDIAN || (phone != null && !phone.isBlank());
+    }
+
+    @AssertTrue(message = "Person and school user must belong to the same school")
+    public boolean isSchoolUserValid() {
+        if (schoolUser == null) {
+            return true;
+        }
+        School userSchool = schoolUser.getSchool();
+        return school != null && userSchool != null &&
+                (school == userSchool ||
+                 (school.getId() != null && school.getId().equals(userSchool.getId())));
     }
 
     public Long getId() {
@@ -150,12 +162,12 @@ public class Person {
         this.staffNumber = emptyToNull(staffNumber);
     }
 
-    public Long getMembershipId() {
-        return membershipId;
+    public SchoolUser getSchoolUser() {
+        return schoolUser;
     }
 
-    public void setMembershipId(Long membershipId) {
-        this.membershipId = membershipId;
+    public void setSchoolUser(SchoolUser schoolUser) {
+        this.schoolUser = schoolUser;
     }
 
     public String getStatus() {
