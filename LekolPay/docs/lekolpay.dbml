@@ -24,6 +24,7 @@ Table school {
   name varchar [not null]
   slug varchar [not null]
   locale varchar [not null]
+  logo_url varchar
   indexes {
     slug [unique]
   }
