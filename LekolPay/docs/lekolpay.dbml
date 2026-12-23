@@ -244,7 +244,7 @@ Table user_account {
   }
 }
 
-Table school_membership {
+Table school_user {
   id bigint [pk, increment]
   school_id bigint [not null]
   user_account_id bigint [not null]
@@ -254,12 +254,12 @@ Table school_membership {
   }
 }
 
-Table membership_role {
+Table school_user_role {
   id bigint [pk, increment]
-  membership_id bigint [not null]
+  school_user_id bigint [not null]
   role_code varchar [not null]
   indexes {
-    (membership_id, role_code) [unique]
+    (school_user_id, role_code) [unique]
   }
 }
 
@@ -360,7 +360,7 @@ Table announcement {
 Ref: academic_year.school_id > school.id
 Ref: class_section.academic_year_id > academic_year.id
 Ref: people.school_id > school.id
-Ref: people.membership_id - school_membership.id
+Ref: people.membership_id - school_user.id
 Ref: student_guardian.student_id > people.id
 Ref: student_guardian.guardian_id > people.id
 Ref: enrollment.student_id > people.id
@@ -369,47 +369,47 @@ Ref: term.academic_year_id > academic_year.id
 Ref: subject.school_id > school.id
 Ref: teaching_assignment.class_section_id > class_section.id
 Ref: teaching_assignment.subject_id > subject.id
-Ref: teaching_assignment.teacher_membership_id > school_membership.id
+Ref: teaching_assignment.teacher_membership_id > school_user.id
 Ref: attendance_session.class_section_id > class_section.id
-Ref: attendance_session.taken_by_id > school_membership.id
+Ref: attendance_session.taken_by_id > school_user.id
 Ref: attendance_record.session_id > attendance_session.id
 Ref: attendance_record.enrollment_id > enrollment.id
 Ref: assessment.assignment_id > teaching_assignment.id
 Ref: assessment.term_id > term.id
 Ref: grade.assessment_id > assessment.id
 Ref: grade.enrollment_id > enrollment.id
-Ref: grade.recorded_by_id > school_membership.id
+Ref: grade.recorded_by_id > school_user.id
 Ref: fee_schedule.academic_year_id > academic_year.id
 Ref: tuition_charge.enrollment_id > enrollment.id
 Ref: tuition_charge.fee_schedule_id > fee_schedule.id
 Ref: charge_adjustment.charge_id > tuition_charge.id
-Ref: charge_adjustment.authorized_by_id > school_membership.id
+Ref: charge_adjustment.authorized_by_id > school_user.id
 Ref: payment.school_id > school.id
 Ref: payment.student_id > people.id
-Ref: payment.recorded_by_id > school_membership.id
-Ref: payment.voided_by_id > school_membership.id
+Ref: payment.recorded_by_id > school_user.id
+Ref: payment.voided_by_id > school_user.id
 Ref: payment_allocation.payment_id > payment.id
 Ref: payment_allocation.charge_id > tuition_charge.id
 Ref: receipt.payment_id - payment.id
 Ref: receipt.school_id > school.id
-Ref: school_membership.school_id > school.id
-Ref: school_membership.user_account_id > user_account.id
-Ref: membership_role.membership_id > school_membership.id
-Ref: guardian_access.membership_id > school_membership.id
+Ref: school_user.school_id > school.id
+Ref: school_user.user_account_id > user_account.id
+Ref: school_user_role.school_user_id > school_user.id
+Ref: guardian_access.membership_id > school_user.id
 Ref: guardian_access.guardian_id > people.id
 Ref: audit_event.school_id > school.id
-Ref: audit_event.actor_membership_id > school_membership.id
+Ref: audit_event.actor_membership_id > school_user.id
 Ref: admission_application.academic_year_id > academic_year.id
 Ref: admission_application.student_id > people.id
-Ref: admission_application.decided_by_id > school_membership.id
+Ref: admission_application.decided_by_id > school_user.id
 Ref: school_room.school_id > school.id
 Ref: timetable_slot.assignment_id > teaching_assignment.id
 Ref: timetable_slot.room_id > school_room.id
 Ref: report_card.enrollment_id > enrollment.id
 Ref: report_card.term_id > term.id
-Ref: report_card.published_by_id > school_membership.id
+Ref: report_card.published_by_id > school_user.id
 Ref: report_card_result.report_card_id > report_card.id
 Ref: report_card_result.subject_id > subject.id
 Ref: announcement.school_id > school.id
 Ref: announcement.class_section_id > class_section.id
-Ref: announcement.posted_by_id > school_membership.id
+Ref: announcement.posted_by_id > school_user.id

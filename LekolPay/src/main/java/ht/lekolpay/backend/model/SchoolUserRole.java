@@ -9,21 +9,21 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "membership_role", uniqueConstraints =
-        @UniqueConstraint(name = "unique_membership_role",
-                columnNames = {"membership_id", "role_code"}))
-@SequenceGenerator(name = "seq_membership_role", sequenceName = "seq_membership_role",
+@Table(name = "school_user_role", uniqueConstraints =
+        @UniqueConstraint(name = "unique_school_user_role",
+                columnNames = {"school_user_id", "role_code"}))
+@SequenceGenerator(name = "seq_school_user_role", sequenceName = "seq_school_user_role",
         allocationSize = 1, initialValue = 1)
 public class SchoolUserRole {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_membership_role")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_school_user_role")
     private Long id;
 
     @NotNull(message = "School user is required")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "membership_id", nullable = false,
-            foreignKey = @ForeignKey(name = "membership_role_membership_fk"))
+    @JoinColumn(name = "school_user_id", nullable = false,
+            foreignKey = @ForeignKey(name = "school_user_role_school_user_fk"))
     private SchoolUser schoolUser;
 
     @NotNull(message = "Role is required")
