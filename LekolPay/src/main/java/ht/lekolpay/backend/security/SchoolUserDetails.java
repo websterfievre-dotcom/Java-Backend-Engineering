@@ -70,6 +70,10 @@ public class SchoolUserDetails implements UserDetails, CredentialsContainer {
         return true;
     }
 
+    public boolean isAdmin() {
+        return roles.contains(RoleCode.SCHOOL_ADMIN);
+    }
+
     public Long getSchoolId() {
         return schoolId;
     }
