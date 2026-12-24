@@ -239,6 +239,10 @@ Table user_account {
   email varchar [not null]
   password_hash varchar [not null]
   status varchar [not null]
+  session_token_hash varchar(64)
+  refresh_token_hash varchar(64)
+  failed_login_attempts int [not null, default: 0]
+  locked_until timestamptz
   indexes {
     email [unique]
   }
